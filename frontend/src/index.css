@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 20% 4%;
+    --foreground: 210 20% 92%;
+
+    --card: 220 18% 7%;
+    --card-foreground: 210 20% 92%;
+
+    --popover: 220 18% 7%;
+    --popover-foreground: 210 20% 92%;
+
+    --primary: 142 72% 46%;
+    --primary-foreground: 220 20% 4%;
+
+    --secondary: 220 16% 12%;
+    --secondary-foreground: 210 20% 72%;
+
+    --muted: 220 14% 14%;
+    --muted-foreground: 215 14% 50%;
+
+    --accent: 142 72% 46%;
+    --accent-foreground: 220 20% 4%;
+
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 220 14% 14%;
+    --input: 220 14% 14%;
+    --ring: 142 72% 46%;
+
+    --radius: 0.75rem;
+
+    --green-glow: 142 72% 46%;
+    --green-soft: 142 40% 20%;
+    --amber-score: 38 92% 50%;
+    --red-score: 0 72% 56%;
+
+    --sidebar-background: 220 18% 7%;
+    --sidebar-foreground: 210 20% 72%;
+    --sidebar-primary: 142 72% 46%;
+    --sidebar-primary-foreground: 220 20% 4%;
+    --sidebar-accent: 220 14% 14%;
+    --sidebar-accent-foreground: 210 20% 92%;
+    --sidebar-border: 220 14% 14%;
+    --sidebar-ring: 142 72% 46%;
+
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+}
+
+@layer utilities {
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .glow-green {
+    box-shadow: 0 0 20px hsl(var(--green-glow) / 0.15),
+                0 0 60px hsl(var(--green-glow) / 0.05);
+  }
+
+  .glow-green-strong {
+    box-shadow: 0 0 30px hsl(var(--green-glow) / 0.25),
+                0 0 80px hsl(var(--green-glow) / 0.1);
+  }
+
+  .card-elevated {
+    @apply bg-card border border-border rounded-xl;
+    box-shadow: 0 1px 3px hsl(0 0% 0% / 0.2),
+                0 4px 12px hsl(0 0% 0% / 0.15);
+  }
+
+  .gradient-text-green {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(142 60% 60%));
+  }
+
+  .pulse-dot {
+    @apply relative;
+  }
+  .pulse-dot::before {
+    content: '';
+    @apply absolute w-2 h-2 rounded-full;
+    background: hsl(var(--primary));
+    animation: pulse-ring 2s ease-out infinite;
+  }
+  
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5); }
+    100% { box-shadow: 0 0 0 12px hsl(var(--primary) / 0); }
+  }
+}
