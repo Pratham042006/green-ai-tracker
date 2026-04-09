@@ -25,7 +25,12 @@ abi = [
 
 contract = w3.eth.contract(address=contract_address, abi=abi)
 account = w3.eth.accounts[0]
-def run_ai_task():
+
+# In-memory storage for per-user emissions tracking
+user_emissions = {}
+total_emissions = 0.0
+
+def run_ai_task(user_id=None):
     tracker = EmissionsTracker()
     tracker.start()
 
@@ -49,6 +54,16 @@ def run_ai_task():
 
     emissions = tracker.stop()
 
+    # Update per-user emissions tracking
+    global user_emissions, total_emissions
+    
+    if user_id:
+        if user_id not in user_emissions:
+            user_emissions[user_id] = 0.0
+        user_emissions[user_id] += emissions
+    
+    total_emissions += emissions
+
     emission_value = int(emissions * 1e9)  # convert to integer
 
     tx = contract.functions.logEmission(
@@ -61,10 +76,10 @@ def run_ai_task():
     print("✅ Emission logged on blockchain!")
 
     return {
-        "model_id": "pytorch-timed",
+        "user_id": user_id,
         "emissions_kg": emissions,
-        "timestamp": str(datetime.datetime.now()),
-        "region": "IN"
+        "total_emissions": total_emissions,
+        "users": user_emissions
     }
 
 if __name__ == "__main__":
