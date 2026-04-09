@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from tracker import run_ai_task
+from typing import Optional
 
 app = FastAPI()
 
@@ -20,6 +21,6 @@ def home():
 
 # ✅ MAIN ENDPOINT (frontend will call this)
 @app.get("/track")
-def track():
-    result = run_ai_task()
+def track(user_id: Optional[str] = Query(None)):
+    result = run_ai_task(user_id=user_id)
     return result
