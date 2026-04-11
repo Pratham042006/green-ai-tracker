@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Cpu, MapPin, Clock, CloudRain, Loader2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import GreenScore from "@/components/GreenScore";
 import EmissionsChart from "@/components/EmissionsChart";
 import BlockchainStatus from "@/components/BlockchainStatus";
 import Leaderboard from "@/components/Leaderboard";
+import { useNavigate } from "react-router-dom";
+import { getActiveCompanySession } from "@/lib/companySession";
 
 interface TrackResult {
   user_id?: string;
@@ -21,45 +23,73 @@ interface TrackResult {
   timestamp?: string;
 }
 
-// Demo data for initial state
-const DEMO_RESULTS: TrackResult[] = [
-  { emissions_kg: 7.188e-10, total_emissions: 7.188e-10, users: {}, model_id: "pytorch-timed", region: "CA", timestamp: "2026-04-02 23:34:07" },
-  { emissions_kg: 5.386e-6, total_emissions: 5.386e-6, users: {}, model_id: "pytorch-timed", region: "IN", timestamp: "2026-04-02 23:38:29" },
-];
-
 const Index = () => {
-  const [results, setResults] = useState<TrackResult[]>(DEMO_RESULTS);
+  const navigate = useNavigate();
+  const [results, setResults] = useState<TrackResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [blockchainLogged, setBlockchainLogged] = useState(true);
   const [userId, setUserId] = useState("");
+  const [companyKey, setCompanyKey] = useState<string | null>(null);
+  const [companyName, setCompanyName] = useState<string | null>(null);
+  const [llmName, setLlmName] = useState<string | null>(null);
+
+  useEffect(() => {
+    const session = getActiveCompanySession();
+
+    if (!session) {
+      navigate("/");
+      return;
+    }
+
+    setCompanyKey(session.key);
+    setCompanyName(session.companyName);
+    setLlmName(session.llmName);
+
+    const storedResults = JSON.parse(localStorage.getItem(`company:${session.key}:results`) || "[]");
+    setResults(storedResults);
+  }, [navigate]);
 
   const latestResult = results[results.length - 1] ?? null;
 
+  const persistResult = useCallback((data: TrackResult) => {
+    if (!companyKey) {
+      return;
+    }
+
+    setResults((prev) => {
+      const updated = [...prev, data];
+      localStorage.setItem(`company:${companyKey}:results`, JSON.stringify(updated));
+      return updated;
+    });
+
+    const emissionLog = {
+      timestamp: data.timestamp || new Date().toISOString().replace("T", " ").slice(0, 19),
+      emissions_kg: data.emissions_kg,
+      user_id: data.user_id,
+      total_emissions: data.total_emissions,
+    };
+
+    const existingLogs = JSON.parse(localStorage.getItem(`company:${companyKey}:emissionLogs`) || "[]");
+    existingLogs.push(emissionLog);
+    localStorage.setItem(`company:${companyKey}:emissionLogs`, JSON.stringify(existingLogs));
+    localStorage.setItem(`company:${companyKey}:totalEmissions`, data.total_emissions.toString());
+    localStorage.setItem(`company:${companyKey}:userEmissions`, JSON.stringify(data.users));
+  }, [companyKey]);
+
   const handleRunModel = useCallback(async () => {
+    if (!companyKey) {
+      return;
+    }
+
     setLoading(true);
     try {
       const url = userId 
-        ? `http://127.0.0.1:8000/track?user_id=${encodeURIComponent(userId)}`
-        : "http://127.0.0.1:8000/track";
+        ? `http://127.0.0.1:8000/track?company_name=${encodeURIComponent(companyName ?? "")}&llm_name=${encodeURIComponent(llmName ?? "")}&user_id=${encodeURIComponent(userId)}`
+        : `http://127.0.0.1:8000/track?company_name=${encodeURIComponent(companyName ?? "")}&llm_name=${encodeURIComponent(llmName ?? "")}`;
       const res = await fetch(url);
       const data = await res.json();
-      setResults((prev) => [...prev, data]);
+      persistResult(data);
       setBlockchainLogged(true);
-      
-      // Save to localStorage for Carbon Credits page
-      const emissionLog = {
-        timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
-        emissions_kg: data.emissions_kg,
-        user_id: data.user_id,
-        total_emissions: data.total_emissions,
-      };
-      
-      const existingLogs = JSON.parse(localStorage.getItem("emissionLogs") || "[]");
-      existingLogs.push(emissionLog);
-      localStorage.setItem("emissionLogs", JSON.stringify(existingLogs));
-      localStorage.setItem("totalEmissions", data.total_emissions.toString());
-      localStorage.setItem("userEmissions", JSON.stringify(data.users));
-      
     } catch {
       // Demo fallback: simulate a new result
       const simulated: TrackResult = {
@@ -71,12 +101,12 @@ const Index = () => {
         region: ["IN", "CA", "US", "DE"][Math.floor(Math.random() * 4)],
         timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
       };
-      setResults((prev) => [...prev, simulated]);
+      persistResult(simulated);
       setBlockchainLogged(true);
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [companyKey, companyName, llmName, persistResult, userId]);
 
   const chartData = results.map((r, i) => ({
     name: `Run ${i + 1}`,

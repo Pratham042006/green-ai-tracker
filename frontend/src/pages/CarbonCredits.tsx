@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Leaf, ShoppingCart, TrendingUp, Calendar, Users as UsersIcon, MapPin } from "lucide-react";
+import { Leaf, ShoppingCart, TrendingUp, Calendar, Users as UsersIcon, MapPin, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { clearActiveCompanySession, getActiveCompanySession } from "@/lib/companySession";
 
 interface EmissionLog {
   timestamp: string;
@@ -15,21 +16,34 @@ const CarbonCredits = () => {
   const [emissionLogs, setEmissionLogs] = useState<EmissionLog[]>([]);
   const [totalEmissions, setTotalEmissions] = useState(0);
   const [userEmissions, setUserEmissions] = useState<{ [key: string]: number }>({});
+  const [companyLabel, setCompanyLabel] = useState("");
 
   // Carbon credit conversion: 1 credit = 1 gram CO2 = 0.001 kg CO2
   const CREDITS_PER_GRAM = 1;
   const KG_PER_GRAM = 0.001;
 
   useEffect(() => {
-    // Load emission logs from localStorage
-    const logs = JSON.parse(localStorage.getItem("emissionLogs") || "[]");
-    const total = parseFloat(localStorage.getItem("totalEmissions") || "0");
-    const users = JSON.parse(localStorage.getItem("userEmissions") || "{}");
+    const session = getActiveCompanySession();
+
+    if (!session) {
+      navigate("/");
+      return;
+    }
+
+    const logs = JSON.parse(localStorage.getItem(`company:${session.key}:emissionLogs`) || "[]");
+    const total = parseFloat(localStorage.getItem(`company:${session.key}:totalEmissions`) || "0");
+    const users = JSON.parse(localStorage.getItem(`company:${session.key}:userEmissions`) || "{}");
     
     setEmissionLogs(logs);
     setTotalEmissions(total);
     setUserEmissions(users);
-  }, []);
+    setCompanyLabel(`${session.companyName} · ${session.llmName}`);
+  }, [navigate]);
+
+  const handleLogout = () => {
+    clearActiveCompanySession();
+    navigate("/");
+  };
 
   const totalGrams = totalEmissions / KG_PER_GRAM;
   const creditsNeeded = totalGrams * CREDITS_PER_GRAM;
@@ -63,13 +77,22 @@ const CarbonCredits = () => {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <Button
-            onClick={() => navigate("/dashboard")}
-            variant="ghost"
-            className="mb-4"
-          >
-            ← Back to Dashboard
-          </Button>
+          <div className="mb-4 flex items-center gap-3">
+            <Button
+              onClick={() => navigate("/dashboard")}
+              variant="ghost"
+            >
+              ← Back to Dashboard
+            </Button>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="border-primary/20 hover:bg-primary/10"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
           
           <div className="flex items-center gap-3 mb-2">
             <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -78,7 +101,7 @@ const CarbonCredits = () => {
             <h1 className="text-3xl font-bold tracking-tight">Carbon Credits</h1>
           </div>
           <p className="text-muted-foreground ml-[60px]">
-            Track your emissions and offset your carbon footprint
+            {companyLabel || "Track your emissions and offset your carbon footprint"}
           </p>
         </motion.div>
 

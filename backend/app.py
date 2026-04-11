@@ -21,6 +21,10 @@ def home():
 
 # ✅ MAIN ENDPOINT (frontend will call this)
 @app.get("/track")
-def track(user_id: Optional[str] = Query(None)):
-    result = run_ai_task(user_id=user_id)
+def track(
+    company_name: str = Query(...),
+    llm_name: str = Query(...),
+    user_id: Optional[str] = Query(None),
+):
+    result = run_ai_task(company_name=company_name, llm_name=llm_name, user_id=user_id)
     return result

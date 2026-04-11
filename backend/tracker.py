@@ -26,11 +26,10 @@ abi = [
 contract = w3.eth.contract(address=contract_address, abi=abi)
 account = w3.eth.accounts[0]
 
-# In-memory storage for per-user emissions tracking
-user_emissions = {}
-total_emissions = 0.0
+# In-memory storage keyed by company + model so each company sees its own history.
+company_sessions = {}
 
-def run_ai_task(user_id=None):
+def run_ai_task(company_name, llm_name, user_id=None):
     tracker = EmissionsTracker()
     tracker.start()
 
@@ -54,15 +53,21 @@ def run_ai_task(user_id=None):
 
     emissions = tracker.stop()
 
-    # Update per-user emissions tracking
-    global user_emissions, total_emissions
-    
+    # Update per-company emissions tracking
+    global company_sessions
+
+    session_key = f"{company_name}::{llm_name}"
+    session = company_sessions.setdefault(
+        session_key,
+        {"user_emissions": {}, "total_emissions": 0.0},
+    )
+
     if user_id:
-        if user_id not in user_emissions:
-            user_emissions[user_id] = 0.0
-        user_emissions[user_id] += emissions
-    
-    total_emissions += emissions
+        if user_id not in session["user_emissions"]:
+            session["user_emissions"][user_id] = 0.0
+        session["user_emissions"][user_id] += emissions
+
+    session["total_emissions"] += emissions
 
     emission_value = int(emissions * 1e9)  # convert to integer
 
@@ -78,10 +83,10 @@ def run_ai_task(user_id=None):
     return {
         "user_id": user_id,
         "emissions_kg": emissions,
-        "total_emissions": total_emissions,
-        "users": user_emissions
+        "total_emissions": session["total_emissions"],
+        "users": session["user_emissions"],
     }
 
 if __name__ == "__main__":
-    result = run_ai_task()
+    result = run_ai_task(company_name="demo-company", llm_name="demo-llm")
     print(result)

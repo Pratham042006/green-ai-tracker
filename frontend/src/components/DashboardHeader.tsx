@@ -1,10 +1,17 @@
 import { motion } from "framer-motion";
-import { Leaf } from "lucide-react";
+import { Leaf, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { clearActiveCompanySession, getActiveCompanySession } from "@/lib/companySession";
 
 const DashboardHeader = () => {
   const navigate = useNavigate();
+  const session = getActiveCompanySession();
+
+  const handleLogout = () => {
+    clearActiveCompanySession();
+    navigate("/");
+  };
 
   return (
     <motion.header
@@ -23,7 +30,9 @@ const DashboardHeader = () => {
           </h1>
         </div>
         <p className="text-muted-foreground text-sm ml-[52px]">
-          Real-time Carbon Tracking for AI Systems
+          {session
+            ? `${session.companyName} tracking ${session.llmName}`
+            : "Real-time Carbon Tracking for AI Systems"}
         </p>
       </div>
       <div className="flex items-center gap-4">
@@ -34,6 +43,14 @@ const DashboardHeader = () => {
         >
           <Leaf className="w-4 h-4 mr-2" />
           Carbon Credits
+        </Button>
+        <Button
+          onClick={handleLogout}
+          variant="outline"
+          className="border-primary/20 hover:bg-primary/10"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Logout
         </Button>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
