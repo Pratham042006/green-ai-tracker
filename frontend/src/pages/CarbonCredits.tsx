@@ -295,10 +295,7 @@ const CarbonCredits = () => {
           <Button
             size="lg"
             className="h-14 px-8 text-base font-semibold bg-primary text-primary-foreground hover:bg-primary/90 glow-green"
-            onClick={() => {
-              // Placeholder for marketplace - to be implemented by teammate
-              console.log("Marketplace feature coming soon!");
-            }}
+            onClick={() => navigate("/marketplace")}
           >
             <ShoppingCart className="w-5 h-5 mr-2" />
             Go to Carbon Credit Marketplace
@@ -306,7 +303,7 @@ const CarbonCredits = () => {
         </motion.div>
 
         <p className="text-center text-sm text-muted-foreground mt-4">
-          Marketplace feature coming soon
+          Powered by Green AI Exchange
         </p>
       </div>
     </div>
