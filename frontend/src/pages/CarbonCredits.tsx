@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Leaf, ShoppingCart, TrendingUp, Calendar, Users as UsersIcon } from "lucide-react";
+import { Leaf, ShoppingCart, TrendingUp, Calendar, Users as UsersIcon, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 
@@ -34,6 +34,18 @@ const CarbonCredits = () => {
   const totalGrams = totalEmissions / KG_PER_GRAM;
   const creditsNeeded = totalGrams * CREDITS_PER_GRAM;
   const estimatedCost = creditsNeeded * 0.015; // $0.015 per credit (1 credit = 1 gram)
+
+  const INTENSITY_G_PER_KWH = {
+    india: 708,
+    california: 200,
+  };
+
+  const energyKwh = totalEmissions > 0
+    ? (totalEmissions * 1000) / INTENSITY_G_PER_KWH.india
+    : 0;
+  const emissionsIfCalifornia = (energyKwh * INTENSITY_G_PER_KWH.california) / 1000;
+  const savingsKg = Math.max(0, totalEmissions - emissionsIfCalifornia);
+  const savingsGrams = savingsKg / KG_PER_GRAM;
 
   const userEntries = Object.entries(userEmissions).map(([user, emissions_kg]) => ({
     user,
@@ -71,7 +83,7 @@ const CarbonCredits = () => {
         </motion.div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -123,6 +135,27 @@ const CarbonCredits = () => {
             </p>
             <p className="text-sm text-muted-foreground mt-1">
               @ $0.015 per credit
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="card p-6"
+          >
+            <div className="flex items-center gap-3 mb-2">
+              <MapPin className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold">India vs California</h3>
+            </div>
+            <p className="text-3xl font-bold">
+              {savingsGrams.toFixed(6)} g
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              CO₂ saved if run in California
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Assumes India 708 gCO₂/kWh, CA 200 gCO₂/kWh
             </p>
           </motion.div>
         </div>
