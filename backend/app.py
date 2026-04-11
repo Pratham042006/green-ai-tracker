@@ -29,6 +29,28 @@ def track(
     result = run_ai_task(company_name=company_name, llm_name=llm_name, user_id=user_id)
     return result
 
+
+@app.get("/session")
+def session_data(
+    company_name: str = Query(...),
+    llm_name: str = Query(...),
+):
+    from tracker import company_sessions
+
+    session_key = f"{company_name}::{llm_name}"
+    session = company_sessions.get(
+        session_key,
+        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
+    )
+
+    return {
+        "company_name": company_name,
+        "llm_name": llm_name,
+        "total_emissions": session["total_emissions"],
+        "users": session["user_emissions"],
+        "results": session["runs"],
+    }
+
 # ✅ MARKETPLACE DATA ENDPOINT
 @app.get("/marketplace/data")
 def marketplace_data(
@@ -38,20 +60,25 @@ def marketplace_data(
     from tracker import company_sessions
     
     session_key = f"{company_name}::{llm_name}"
-    session = company_sessions.get(session_key, {"user_emissions": {}, "total_emissions": 0.0})
+    session = company_sessions.get(
+        session_key,
+        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
+    )
     
     total_emissions_kg = session["total_emissions"]
     total_credits = total_emissions_kg * 1000  # 1 gram = 1 credit, so multiply by 1000 to convert kg to grams
     
     # Build emission logs from user_emissions
     emission_logs = []
-    for user_id, emissions_kg in session["user_emissions"].items():
-        credits = emissions_kg * 1000
+    for run in session["runs"]:
+        credits = run["emissions_kg"] * 1000
         emission_logs.append({
-            "user_id": user_id,
-            "emissions_kg": emissions_kg,
+            "user_id": run["user_id"],
+            "timestamp": run["timestamp"],
+            "emissions_kg": run["emissions_kg"],
             "credits": credits,
-            "cost_inr": credits * 1.25  # ₹1.25 per credit
+            "cost_inr": credits * 1.25,  # ₹1.25 per credit
+            "tx_hash": run["tx_hash"],
         })
     
     return {
@@ -62,4 +89,5 @@ def marketplace_data(
         "estimated_cost_inr": total_credits * 1.25,  # ₹1.25 per credit
         "emission_logs": emission_logs,
         "user_count": len(session["user_emissions"]),
+        "user_emissions": session["user_emissions"],
     }

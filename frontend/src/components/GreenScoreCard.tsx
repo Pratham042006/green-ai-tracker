@@ -1,8 +1,15 @@
 import { Award } from "lucide-react";
 
-const GreenScoreCard = ({ creditsBought }: { creditsBought: number }) => {
-  const baseScore = 62;
-  const score = Math.min(100, baseScore + creditsBought * 4);
+interface GreenScoreCardProps {
+  creditsBought: number;
+  totalCreditsNeeded: number;
+}
+
+const GreenScoreCard = ({ creditsBought, totalCreditsNeeded }: GreenScoreCardProps) => {
+  const offsetCoverage = totalCreditsNeeded > 0
+    ? Math.min(1, creditsBought / totalCreditsNeeded)
+    : 1;
+  const score = Math.round(40 + offsetCoverage * 60);
   const circumference = 2 * Math.PI * 45;
   const offset = circumference - (score / 100) * circumference;
 

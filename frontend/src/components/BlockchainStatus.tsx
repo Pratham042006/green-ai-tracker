@@ -4,10 +4,11 @@ import { Link, ShieldCheck } from "lucide-react";
 interface BlockchainStatusProps {
   logged: boolean;
   txHash?: string;
+  blockNumber?: number;
 }
 
-const BlockchainStatus = ({ logged, txHash }: BlockchainStatusProps) => {
-  const hash = txHash || "0x" + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join("") + "...";
+const BlockchainStatus = ({ logged, txHash, blockNumber }: BlockchainStatusProps) => {
+  const hash = txHash || "Pending";
 
   return (
     <motion.div
@@ -37,7 +38,7 @@ const BlockchainStatus = ({ logged, txHash }: BlockchainStatusProps) => {
           </div>
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <span>Network: Local Hardhat</span>
-            <span>Block: #{Math.floor(Math.random() * 100) + 1}</span>
+            <span>Block: {blockNumber ? `#${blockNumber}` : "Pending"}</span>
           </div>
         </div>
       ) : (

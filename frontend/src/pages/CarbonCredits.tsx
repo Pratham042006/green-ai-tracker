@@ -4,11 +4,13 @@ import { Leaf, ShoppingCart, TrendingUp, Calendar, Users as UsersIcon, MapPin, L
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { clearActiveCompanySession, getActiveCompanySession } from "@/lib/companySession";
+import { fetchMarketplaceData, type MarketplaceData } from "@/lib/api";
 
 interface EmissionLog {
-  timestamp: string;
+  timestamp?: string;
   emissions_kg: number;
   user_id?: string;
+  credits?: number;
 }
 
 const CarbonCredits = () => {
@@ -17,6 +19,9 @@ const CarbonCredits = () => {
   const [totalEmissions, setTotalEmissions] = useState(0);
   const [userEmissions, setUserEmissions] = useState<{ [key: string]: number }>({});
   const [companyLabel, setCompanyLabel] = useState("");
+  const [estimatedCostInr, setEstimatedCostInr] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Carbon credit conversion: 1 credit = 1 gram CO2 = 0.001 kg CO2
   const CREDITS_PER_GRAM = 1;
@@ -30,14 +35,24 @@ const CarbonCredits = () => {
       return;
     }
 
-    const logs = JSON.parse(localStorage.getItem(`company:${session.key}:emissionLogs`) || "[]");
-    const total = parseFloat(localStorage.getItem(`company:${session.key}:totalEmissions`) || "0");
-    const users = JSON.parse(localStorage.getItem(`company:${session.key}:userEmissions`) || "{}");
-    
-    setEmissionLogs(logs);
-    setTotalEmissions(total);
-    setUserEmissions(users);
     setCompanyLabel(`${session.companyName} · ${session.llmName}`);
+
+    const loadMarketplaceData = async () => {
+      try {
+        const data: MarketplaceData = await fetchMarketplaceData();
+        setEmissionLogs(data.emission_logs);
+        setTotalEmissions(data.total_emissions_kg);
+        setUserEmissions(data.user_emissions);
+        setEstimatedCostInr(data.estimated_cost_inr);
+        setError("");
+      } catch {
+        setError("Unable to load carbon credit data from the backend.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadMarketplaceData();
   }, [navigate]);
 
   const handleLogout = () => {
@@ -47,7 +62,6 @@ const CarbonCredits = () => {
 
   const totalGrams = totalEmissions / KG_PER_GRAM;
   const creditsNeeded = totalGrams * CREDITS_PER_GRAM;
-  const estimatedCost = creditsNeeded * 0.015; // $0.015 per credit (1 credit = 1 gram)
 
   const INTENSITY_G_PER_KWH = {
     india: 708,
@@ -154,10 +168,10 @@ const CarbonCredits = () => {
               <h3 className="font-semibold">Estimated Cost</h3>
             </div>
             <p className="text-3xl font-bold">
-              ${estimatedCost.toFixed(6)}
+              ₹{estimatedCostInr.toFixed(2)}
             </p>
             <p className="text-sm text-muted-foreground mt-1">
-              @ $0.015 per credit
+              From backend marketplace pricing
             </p>
           </motion.div>
 
@@ -194,16 +208,23 @@ const CarbonCredits = () => {
             <Calendar className="w-5 h-5" />
             Emission History
           </h2>
+          {error && (
+            <p className="text-sm text-destructive text-center py-4">{error}</p>
+          )}
           
           <div className="space-y-3">
-            {emissionLogs.length === 0 ? (
+            {loading ? (
+              <p className="text-muted-foreground text-center py-8">
+                Loading emission history...
+              </p>
+            ) : emissionLogs.length === 0 ? (
               <p className="text-muted-foreground text-center py-8">
                 No emission logs yet. Run an AI model to start tracking!
               </p>
             ) : (
               emissionLogs.map((log, idx) => {
                 const grams = log.emissions_kg / KG_PER_GRAM;
-                const credits = grams * CREDITS_PER_GRAM;
+                const credits = log.credits ?? grams * CREDITS_PER_GRAM;
                 
                 return (
                   <motion.div
@@ -222,7 +243,7 @@ const CarbonCredits = () => {
                           {log.user_id ? `User: ${log.user_id}` : "Anonymous"}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          {log.timestamp}
+                          {log.timestamp || "No timestamp available"}
                         </p>
                       </div>
                     </div>

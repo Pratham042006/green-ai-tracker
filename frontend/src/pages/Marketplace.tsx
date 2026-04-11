@@ -12,23 +12,10 @@ import TransactionHistory from "@/components/TransactionHistory";
 import type { Transaction } from "@/components/TransactionHistory";
 import PDFReportButton from "@/components/PDFReportButton";
 import { carbonProjects } from "@/data/projects";
+import { fetchMarketplaceData, type MarketplaceData } from "@/lib/api";
+import { getActiveCompanySession } from "@/lib/companySession";
 
 type Category = "all" | "forestry" | "solar" | "agriculture";
-
-interface MarketplaceData {
-  company_name: string;
-  llm_name: string;
-  total_emissions_kg: number;
-  total_credits: number;
-  estimated_cost_inr: number;
-  emission_logs: Array<{
-    user_id: string;
-    emissions_kg: number;
-    credits: number;
-    cost_inr: number;
-  }>;
-  user_count: number;
-}
 
 const Index = () => {
   const navigate = useNavigate();
@@ -38,26 +25,26 @@ const Index = () => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [marketplaceData, setMarketplaceData] = useState<MarketplaceData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [transactions, setTransactions] = useState<Transaction[]>([
-    { hash: "0x7a3f...e21b", action: "Model Training Logged", co2: "12.4 kg", time: "2 hours ago" },
-    { hash: "0x9c1d...f83a", action: "Credit Purchase", co2: "-5.0 kg", time: "5 hours ago" },
-    { hash: "0x2e8b...a47c", action: "Inference Batch Logged", co2: "3.1 kg", time: "1 day ago" },
-  ]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   useEffect(() => {
-    const fetchMarketplaceData = async () => {
+    const loadMarketplaceData = async () => {
       try {
-        const companyName = localStorage.getItem("companyName") || "demo-company";
-        const llmName = localStorage.getItem("llmName") || "demo-llm";
-        
-        const response = await fetch(
-          `http://localhost:8000/marketplace/data?company_name=${companyName}&llm_name=${llmName}`
-        );
-        
-        if (response.ok) {
-          const data = await response.json();
-          setMarketplaceData(data);
+        if (!getActiveCompanySession()) {
+          navigate("/");
+          return;
         }
+
+        const data = await fetchMarketplaceData();
+        setMarketplaceData(data);
+        setTransactions(
+          data.emission_logs.map((log, index) => ({
+            hash: log.tx_hash || `run-${index + 1}`,
+            action: log.user_id ? `Run logged for ${log.user_id}` : "Anonymous run logged",
+            co2: `${log.emissions_kg.toFixed(3)} kg`,
+            time: log.timestamp || "Recorded on backend",
+          })).reverse(),
+        );
       } catch (error) {
         console.error("Error fetching marketplace data:", error);
       } finally {
@@ -65,8 +52,8 @@ const Index = () => {
       }
     };
 
-    fetchMarketplaceData();
-  }, []);
+    loadMarketplaceData();
+  }, [navigate]);
 
   const handleBuy = (amount: number, project: CarbonProject) => {
     setCreditsBought((p) => p + amount);
@@ -96,6 +83,17 @@ const Index = () => {
     solar: "☀️ Solar",
     agriculture: "🌾 Agriculture",
   };
+
+  const analyticsData = marketplaceData?.emission_logs.map((log, index) => ({
+    name: `Run ${index + 1}`,
+    emissions: log.emissions_kg,
+    offset: 0,
+  })) || [];
+
+  const categoryData = filtered.map((project) => ({
+    name: project.category[0].toUpperCase() + project.category.slice(1),
+    value: project.availableCredits,
+  }));
 
   return (
     <div className="min-h-screen bg-background">
@@ -145,9 +143,18 @@ const Index = () => {
         ) : (
           <>
             <div className="grid md:grid-cols-3 gap-6 mb-10">
-              <EmissionsCard />
-              <CreditsRequiredCard creditsBought={creditsBought} />
-              <GreenScoreCard creditsBought={creditsBought} />
+              <EmissionsCard
+                totalEmissionsKg={marketplaceData?.total_emissions_kg ?? 0}
+                runCount={marketplaceData?.emission_logs.length ?? 0}
+              />
+              <CreditsRequiredCard
+                creditsBought={creditsBought}
+                totalEmissionsKg={marketplaceData?.total_emissions_kg ?? 0}
+              />
+              <GreenScoreCard
+                creditsBought={creditsBought}
+                totalCreditsNeeded={marketplaceData?.total_credits ?? 0}
+              />
             </div>
 
             {/* Real Data Summary */}
@@ -179,9 +186,9 @@ const Index = () => {
               </h2>
               <div className="grid lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
-                  <EmissionsChart />
+                  <EmissionsChart data={analyticsData} />
                 </div>
-                <CategoryPieChart />
+                <CategoryPieChart data={categoryData} />
               </div>
             </div>
 

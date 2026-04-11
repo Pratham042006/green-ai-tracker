@@ -1,10 +1,14 @@
 import { Leaf } from "lucide-react";
 
-const CreditsRequiredCard = ({ creditsBought }: { creditsBought: number }) => {
-  const totalEmissions = 47.3;
+interface CreditsRequiredCardProps {
+  creditsBought: number;
+  totalEmissionsKg: number;
+}
+
+const CreditsRequiredCard = ({ creditsBought, totalEmissionsKg }: CreditsRequiredCardProps) => {
   const offsetPerCredit = 1.0;
-  const totalOffset = creditsBought * offsetPerCredit;
-  const remaining = Math.max(0, totalEmissions - totalOffset);
+  const totalOffsetKg = creditsBought * offsetPerCredit;
+  const remaining = Math.max(0, totalEmissionsKg - totalOffsetKg);
 
   return (
     <div className="rounded-xl border border-border bg-card p-6 glow-border">
@@ -27,7 +31,7 @@ const CreditsRequiredCard = ({ creditsBought }: { creditsBought: number }) => {
             ✓ {creditsBought} credit{creditsBought !== 1 ? "s" : ""} bought
           </span>
           <span className="text-muted-foreground font-mono">
-            -{totalOffset.toFixed(1)} kg offset
+            -{totalOffsetKg.toFixed(1)} kg offset
           </span>
         </div>
       )}

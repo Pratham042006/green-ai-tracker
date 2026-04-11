@@ -59,7 +59,7 @@ def run_ai_task(company_name, llm_name, user_id=None):
     session_key = f"{company_name}::{llm_name}"
     session = company_sessions.setdefault(
         session_key,
-        {"user_emissions": {}, "total_emissions": 0.0},
+        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
     )
 
     if user_id:
@@ -76,16 +76,25 @@ def run_ai_task(company_name, llm_name, user_id=None):
         emission_value
     ).transact({"from": account})
 
-    w3.eth.wait_for_transaction_receipt(tx)
+    receipt = w3.eth.wait_for_transaction_receipt(tx)
 
-    print("✅ Emission logged on blockchain!")
-
-    return {
+    timestamp = datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    run_record = {
         "user_id": user_id,
         "emissions_kg": emissions,
         "total_emissions": session["total_emissions"],
-        "users": session["user_emissions"],
+        "users": dict(session["user_emissions"]),
+        "timestamp": timestamp,
+        "tx_hash": tx.hex(),
+        "block_number": receipt.blockNumber,
+        "model_id": llm_name,
+        "region": "IN",
     }
+    session["runs"].append(run_record)
+
+    print("✅ Emission logged on blockchain!")
+
+    return run_record
 
 if __name__ == "__main__":
     result = run_ai_task(company_name="demo-company", llm_name="demo-llm")

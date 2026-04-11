@@ -11,27 +11,15 @@ import BlockchainStatus from "@/components/BlockchainStatus";
 import Leaderboard from "@/components/Leaderboard";
 import { useNavigate } from "react-router-dom";
 import { getActiveCompanySession } from "@/lib/companySession";
-
-interface TrackResult {
-  user_id?: string;
-  emissions_kg: number;
-  total_emissions: number;
-  users: { [key: string]: number };
-  // Legacy fields for demo data
-  model_id?: string;
-  region?: string;
-  timestamp?: string;
-}
+import { fetchSessionData, runTracking, type TrackResult } from "@/lib/api";
 
 const Index = () => {
   const navigate = useNavigate();
   const [results, setResults] = useState<TrackResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [blockchainLogged, setBlockchainLogged] = useState(true);
+  const [loadingSession, setLoadingSession] = useState(true);
+  const [error, setError] = useState("");
   const [userId, setUserId] = useState("");
-  const [companyKey, setCompanyKey] = useState<string | null>(null);
-  const [companyName, setCompanyName] = useState<string | null>(null);
-  const [llmName, setLlmName] = useState<string | null>(null);
 
   useEffect(() => {
     const session = getActiveCompanySession();
@@ -41,72 +29,35 @@ const Index = () => {
       return;
     }
 
-    setCompanyKey(session.key);
-    setCompanyName(session.companyName);
-    setLlmName(session.llmName);
+    const loadSession = async () => {
+      try {
+        const data = await fetchSessionData();
+        setResults(data.results);
+        setError("");
+      } catch {
+        setError("Unable to load dashboard data from the backend.");
+      } finally {
+        setLoadingSession(false);
+      }
+    };
 
-    const storedResults = JSON.parse(localStorage.getItem(`company:${session.key}:results`) || "[]");
-    setResults(storedResults);
+    loadSession();
   }, [navigate]);
 
   const latestResult = results[results.length - 1] ?? null;
 
-  const persistResult = useCallback((data: TrackResult) => {
-    if (!companyKey) {
-      return;
-    }
-
-    setResults((prev) => {
-      const updated = [...prev, data];
-      localStorage.setItem(`company:${companyKey}:results`, JSON.stringify(updated));
-      return updated;
-    });
-
-    const emissionLog = {
-      timestamp: data.timestamp || new Date().toISOString().replace("T", " ").slice(0, 19),
-      emissions_kg: data.emissions_kg,
-      user_id: data.user_id,
-      total_emissions: data.total_emissions,
-    };
-
-    const existingLogs = JSON.parse(localStorage.getItem(`company:${companyKey}:emissionLogs`) || "[]");
-    existingLogs.push(emissionLog);
-    localStorage.setItem(`company:${companyKey}:emissionLogs`, JSON.stringify(existingLogs));
-    localStorage.setItem(`company:${companyKey}:totalEmissions`, data.total_emissions.toString());
-    localStorage.setItem(`company:${companyKey}:userEmissions`, JSON.stringify(data.users));
-  }, [companyKey]);
-
   const handleRunModel = useCallback(async () => {
-    if (!companyKey) {
-      return;
-    }
-
     setLoading(true);
     try {
-      const url = userId 
-        ? `http://127.0.0.1:8000/track?company_name=${encodeURIComponent(companyName ?? "")}&llm_name=${encodeURIComponent(llmName ?? "")}&user_id=${encodeURIComponent(userId)}`
-        : `http://127.0.0.1:8000/track?company_name=${encodeURIComponent(companyName ?? "")}&llm_name=${encodeURIComponent(llmName ?? "")}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      persistResult(data);
-      setBlockchainLogged(true);
+      const data = await runTracking(userId.trim() || undefined);
+      setResults((prev) => [...prev, data]);
+      setError("");
     } catch {
-      // Demo fallback: simulate a new result
-      const simulated: TrackResult = {
-        user_id: userId || undefined,
-        emissions_kg: parseFloat((Math.random() * 0.0001).toFixed(8)),
-        total_emissions: parseFloat((Math.random() * 0.001).toFixed(8)),
-        users: userId ? { [userId]: parseFloat((Math.random() * 0.0005).toFixed(8)) } : {},
-        model_id: "pytorch-timed",
-        region: ["IN", "CA", "US", "DE"][Math.floor(Math.random() * 4)],
-        timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
-      };
-      persistResult(simulated);
-      setBlockchainLogged(true);
+      setError("Model run failed. Please make sure the backend is running.");
     } finally {
       setLoading(false);
     }
-  }, [companyKey, companyName, llmName, persistResult, userId]);
+  }, [userId]);
 
   const chartData = results.map((r, i) => ({
     name: `Run ${i + 1}`,
@@ -114,7 +65,7 @@ const Index = () => {
   }));
 
   const leaderboardEntries = results.map((r) => ({
-    model: r.model_id || r.user_id || "pytorch-timed",
+    model: r.model_id || r.user_id || "Tracked Run",
     emissions: r.emissions_kg,
     region: r.region || "IN",
   }));
@@ -147,9 +98,12 @@ const Index = () => {
               className="h-12"
             />
           </div>
+          {error && (
+            <p className="text-sm text-destructive">{error}</p>
+          )}
           <Button
             onClick={handleRunModel}
-            disabled={loading}
+            disabled={loading || loadingSession}
             className="h-12 px-8 text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 glow-green transition-all"
             size="lg"
           >
@@ -168,6 +122,16 @@ const Index = () => {
         </motion.div>
 
         <AnimatePresence mode="wait">
+          {loadingSession && (
+            <motion.div
+              key="dashboard-loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="pb-12 text-muted-foreground"
+            >
+              Loading dashboard data...
+            </motion.div>
+          )}
           {latestResult && (
             <motion.div
               key="dashboard-content"
@@ -234,7 +198,11 @@ const Index = () => {
               {/* Score + Blockchain */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <GreenScore emissions={latestResult.emissions_kg} />
-                <BlockchainStatus logged={blockchainLogged} />
+                <BlockchainStatus
+                  logged={Boolean(latestResult.tx_hash)}
+                  txHash={latestResult.tx_hash}
+                  blockNumber={latestResult.block_number}
+                />
               </div>
 
               {/* Chart */}
