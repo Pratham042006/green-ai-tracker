@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
-from tracker import run_ai_task
+from tracker import run_ai_task, get_or_create_session
 from typing import Optional
 
 app = FastAPI()
@@ -35,13 +35,8 @@ def session_data(
     company_name: str = Query(...),
     llm_name: str = Query(...),
 ):
-    from tracker import company_sessions
-
     session_key = f"{company_name}::{llm_name}"
-    session = company_sessions.get(
-        session_key,
-        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
-    )
+    session = get_or_create_session(session_key)
 
     return {
         "company_name": company_name,
@@ -57,13 +52,8 @@ def marketplace_data(
     company_name: str = Query(...),
     llm_name: str = Query(...),
 ):
-    from tracker import company_sessions
-    
     session_key = f"{company_name}::{llm_name}"
-    session = company_sessions.get(
-        session_key,
-        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
-    )
+    session = get_or_create_session(session_key)
     
     total_emissions_kg = session["total_emissions"]
     total_credits = total_emissions_kg * 1000  # 1 gram = 1 credit, so multiply by 1000 to convert kg to grams

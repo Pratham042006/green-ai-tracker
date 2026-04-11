@@ -4,6 +4,8 @@ import torch
 import torch.nn as nn
 import datetime
 import time
+import json
+from pathlib import Path
 
 
 w3 = Web3(Web3.HTTPProvider("http://127.0.0.1:8545"))
@@ -26,8 +28,39 @@ abi = [
 contract = w3.eth.contract(address=contract_address, abi=abi)
 account = w3.eth.accounts[0]
 
-# In-memory storage keyed by company + model so each company sees its own history.
-company_sessions = {}
+SESSIONS_FILE = Path(__file__).with_name("company_sessions.json")
+
+
+def load_company_sessions():
+    if not SESSIONS_FILE.exists():
+        return {}
+
+    try:
+        with SESSIONS_FILE.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+            return data if isinstance(data, dict) else {}
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def get_or_create_session(session_key):
+    session = company_sessions.setdefault(
+        session_key,
+        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
+    )
+    session.setdefault("user_emissions", {})
+    session.setdefault("total_emissions", 0.0)
+    session.setdefault("runs", [])
+    return session
+
+
+def save_company_sessions():
+    with SESSIONS_FILE.open("w", encoding="utf-8") as file:
+        json.dump(company_sessions, file, indent=2)
+
+
+# Persistent storage keyed by company + model so each company sees its own history.
+company_sessions = load_company_sessions()
 
 def run_ai_task(company_name, llm_name, user_id=None):
     tracker = EmissionsTracker()
@@ -57,10 +90,7 @@ def run_ai_task(company_name, llm_name, user_id=None):
     global company_sessions
 
     session_key = f"{company_name}::{llm_name}"
-    session = company_sessions.setdefault(
-        session_key,
-        {"user_emissions": {}, "total_emissions": 0.0, "runs": []},
-    )
+    session = get_or_create_session(session_key)
 
     if user_id:
         if user_id not in session["user_emissions"]:
@@ -91,6 +121,7 @@ def run_ai_task(company_name, llm_name, user_id=None):
         "region": "IN",
     }
     session["runs"].append(run_record)
+    save_company_sessions()
 
     print("✅ Emission logged on blockchain!")
 
