@@ -1,0 +1,23 @@
+{
+  "parnika::llm1": {
+    "user_emissions": {
+      "prat": 0.0029006915393521276
+    },
+    "total_emissions": 0.0029006915393521276,
+    "runs": [
+      {
+        "user_id": "prat",
+        "emissions_kg": 0.0029006915393521276,
+        "total_emissions": 0.0029006915393521276,
+        "users": {
+          "prat": 0.0029006915393521276
+        },
+        "timestamp": "2026-04-11T18:01:22Z",
+        "tx_hash": "024714c575dfe8dd8838ed9ed272bf77aa25e7abf2566bcca05d354b1620a3d3",
+        "block_number": 1,
+        "model_id": "llm1",
+        "region": "IN"
+      }
+    ]
+  }
+}
