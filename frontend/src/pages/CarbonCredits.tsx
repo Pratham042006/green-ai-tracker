@@ -64,7 +64,7 @@ const CarbonCredits = () => {
           className="mb-8"
         >
           <Button
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/dashboard")}
             variant="ghost"
             className="mb-4"
           >
