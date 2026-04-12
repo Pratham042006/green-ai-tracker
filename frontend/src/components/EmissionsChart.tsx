@@ -49,7 +49,7 @@ const EmissionsChart = ({ data = [] }: { data?: EmissionsPoint[] }) => {
     <div className="grid md:grid-cols-2 gap-6">
       <div className="rounded-xl border border-border bg-card p-5 glow-border">
         <h4 className="font-display font-semibold text-card-foreground mb-4">
-          Emissions vs Offset (kg CO₂)
+          Emissions vs Offset
         </h4>
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chartData}>

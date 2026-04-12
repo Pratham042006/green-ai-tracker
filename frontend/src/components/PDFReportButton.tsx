@@ -1,12 +1,24 @@
 import { FileText } from "lucide-react";
 import type { Transaction } from "./TransactionHistory";
+import type { MarketplaceData } from "@/lib/api";
+import { getActiveCompanySession } from "@/lib/companySession";
 
-const generatePDFReport = (creditsBought: number, transactions: Transaction[]) => {
-  const totalEmissions = 47.3;
-  const offsetPerCredit = 1.0;
-  const totalOffset = creditsBought * offsetPerCredit;
-  const netFootprint = totalEmissions - totalOffset;
-  const score = Math.min(100, 62 + creditsBought * 4);
+const generatePDFReport = (
+  creditsBought: number,
+  transactions: Transaction[],
+  marketplaceData: MarketplaceData | null,
+) => {
+  const session = getActiveCompanySession();
+  const totalEmissionsKg = marketplaceData?.total_emissions_kg ?? 0;
+  const totalEmissionsGrams = totalEmissionsKg * 1000;
+  const totalOffsetGrams = creditsBought;
+  const totalOffsetKg = totalOffsetGrams / 1000;
+  const netFootprintGrams = Math.max(0, totalEmissionsGrams - totalOffsetGrams);
+  const netFootprintKg = netFootprintGrams / 1000;
+  const totalCreditsNeeded = marketplaceData?.total_credits ?? 0;
+  const score = totalCreditsNeeded > 0
+    ? Math.round(40 + Math.min(1, creditsBought / totalCreditsNeeded) * 60)
+    : 100;
   const now = new Date().toLocaleString("en-IN");
 
   const txRows = transactions
@@ -29,12 +41,16 @@ const generatePDFReport = (creditsBought: number, transactions: Transaction[]) =
       <div style="text-align:center;margin-bottom:30px;">
         <h1 style="color:#34d399;margin:0;font-size:28px;">⚡ Green AI Tracker Report</h1>
         <p style="color:#6b8f7b;margin-top:6px;">Generated: ${now}</p>
+        <p style="color:#6b8f7b;margin-top:6px;">
+          ${(session?.companyName || "Unknown Company")} · ${(session?.llmName || "Unknown LLM")}
+        </p>
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:30px;">
         <div style="background:#132b20;border:1px solid #1e4a35;border-radius:12px;padding:20px;">
           <p style="color:#6b8f7b;margin:0 0 4px;">Total Emissions</p>
-          <p style="font-size:28px;font-weight:bold;margin:0;font-family:monospace;">${totalEmissions} kg CO₂</p>
+          <p style="font-size:28px;font-weight:bold;margin:0;font-family:monospace;">${totalEmissionsGrams.toFixed(3)} g CO₂</p>
+          <p style="color:#6b8f7b;margin-top:6px;">${totalEmissionsKg.toExponential(3)} kg CO₂</p>
         </div>
         <div style="background:#132b20;border:1px solid #1e4a35;border-radius:12px;padding:20px;">
           <p style="color:#6b8f7b;margin:0 0 4px;">Credits Purchased</p>
@@ -42,11 +58,13 @@ const generatePDFReport = (creditsBought: number, transactions: Transaction[]) =
         </div>
         <div style="background:#132b20;border:1px solid #1e4a35;border-radius:12px;padding:20px;">
           <p style="color:#6b8f7b;margin:0 0 4px;">Total Offset</p>
-          <p style="font-size:28px;font-weight:bold;margin:0;color:#34d399;font-family:monospace;">${totalOffset.toFixed(1)} kg CO₂</p>
+          <p style="font-size:28px;font-weight:bold;margin:0;color:#34d399;font-family:monospace;">${totalOffsetGrams.toFixed(1)} g CO₂</p>
+          <p style="color:#6b8f7b;margin-top:6px;">${totalOffsetKg.toFixed(6)} kg CO₂</p>
         </div>
         <div style="background:#132b20;border:1px solid #1e4a35;border-radius:12px;padding:20px;">
           <p style="color:#6b8f7b;margin:0 0 4px;">Net Footprint</p>
-          <p style="font-size:28px;font-weight:bold;margin:0;color:${netFootprint <= 0 ? "#34d399" : "#f87171"};font-family:monospace;">${netFootprint.toFixed(1)} kg CO₂</p>
+          <p style="font-size:28px;font-weight:bold;margin:0;color:${netFootprintGrams <= 0 ? "#34d399" : "#f87171"};font-family:monospace;">${netFootprintGrams.toFixed(1)} g CO₂</p>
+          <p style="color:#6b8f7b;margin-top:6px;">${netFootprintKg.toExponential(3)} kg CO₂</p>
         </div>
       </div>
 
@@ -89,12 +107,14 @@ const generatePDFReport = (creditsBought: number, transactions: Transaction[]) =
 const PDFReportButton = ({
   creditsBought,
   transactions,
+  marketplaceData,
 }: {
   creditsBought: number;
   transactions: Transaction[];
+  marketplaceData: MarketplaceData | null;
 }) => (
   <button
-    onClick={() => generatePDFReport(creditsBought, transactions)}
+    onClick={() => generatePDFReport(creditsBought, transactions, marketplaceData)}
     className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-primary/50 bg-primary/10 text-primary hover:bg-primary/20 transition-all"
   >
     <FileText className="w-4 h-4" />

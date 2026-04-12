@@ -41,7 +41,7 @@ const Index = () => {
           data.emission_logs.map((log, index) => ({
             hash: log.tx_hash || `run-${index + 1}`,
             action: log.user_id ? `Run logged for ${log.user_id}` : "Anonymous run logged",
-            co2: `${log.emissions_kg.toFixed(3)} kg`,
+            co2: `${(log.emissions_kg * 1000).toFixed(3)} g`,
             time: log.timestamp || "Recorded on backend",
           })).reverse(),
         );
@@ -63,7 +63,7 @@ const Index = () => {
       {
         hash,
         action: `Bought ${amount} from ${project.name.split(" ").slice(0, 2).join(" ")}`,
-        co2: `-${(amount * parseFloat(project.co2PerCredit)).toFixed(1)} kg`,
+        co2: `-${amount.toFixed(1)} g`,
         time: "Just now",
         amount,
         cost,
@@ -86,7 +86,7 @@ const Index = () => {
 
   const analyticsData = marketplaceData?.emission_logs.map((log, index) => ({
     name: `Run ${index + 1}`,
-    emissions: log.emissions_kg,
+    emissions: log.emissions_kg * 1000,
     offset: 0,
   })) || [];
 
@@ -118,7 +118,11 @@ const Index = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <PDFReportButton creditsBought={creditsBought} transactions={transactions} />
+            <PDFReportButton
+              creditsBought={creditsBought}
+              transactions={transactions}
+              marketplaceData={marketplaceData}
+            />
             <button
               onClick={() => setShowHistory(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-border bg-secondary/50 text-muted-foreground hover:text-card-foreground hover:border-primary/30 transition-all"
@@ -162,7 +166,8 @@ const Index = () => {
               <div className="grid md:grid-cols-4 gap-4 mb-10 p-4 rounded-lg bg-card border border-border">
                 <div>
                   <p className="text-sm text-muted-foreground">Total Emissions</p>
-                  <p className="text-lg font-bold">{marketplaceData.total_emissions_kg.toFixed(3)} kg</p>
+                  <p className="text-lg font-bold">{(marketplaceData.total_emissions_kg * 1000).toFixed(3)} g</p>
+                  <p className="text-xs text-muted-foreground">{marketplaceData.total_emissions_kg.toExponential(3)} kg CO₂</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Credits Needed</p>

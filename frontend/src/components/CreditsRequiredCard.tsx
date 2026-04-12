@@ -6,9 +6,10 @@ interface CreditsRequiredCardProps {
 }
 
 const CreditsRequiredCard = ({ creditsBought, totalEmissionsKg }: CreditsRequiredCardProps) => {
-  const offsetPerCredit = 1.0;
-  const totalOffsetKg = creditsBought * offsetPerCredit;
-  const remaining = Math.max(0, totalEmissionsKg - totalOffsetKg);
+  const totalEmissionsGrams = totalEmissionsKg * 1000;
+  const totalOffsetGrams = creditsBought;
+  const remainingGrams = Math.max(0, totalEmissionsGrams - totalOffsetGrams);
+  const totalOffsetKg = totalOffsetGrams / 1000;
 
   return (
     <div className="rounded-xl border border-border bg-card p-6 glow-border">
@@ -19,11 +20,11 @@ const CreditsRequiredCard = ({ creditsBought, totalEmissionsKg }: CreditsRequire
         <h3 className="font-display font-semibold text-card-foreground">Offset Status</h3>
       </div>
       <p className="font-mono text-4xl font-bold text-primary mb-1">
-        {remaining.toFixed(1)}{" "}
-        <span className="text-lg text-muted-foreground">kg remaining</span>
+        {remainingGrams.toFixed(1)}{" "}
+        <span className="text-lg text-muted-foreground">g remaining</span>
       </p>
       <p className="text-sm text-muted-foreground">
-        ~{Math.ceil(remaining)} credits needed to go net-zero
+        ~{Math.ceil(remainingGrams)} credits needed to go net-zero
       </p>
       {creditsBought > 0 && (
         <div className="mt-3 flex items-center justify-between text-sm">
@@ -35,7 +36,7 @@ const CreditsRequiredCard = ({ creditsBought, totalEmissionsKg }: CreditsRequire
           </span>
         </div>
       )}
-      {remaining <= 0 && (
+      {remainingGrams <= 0 && (
         <div className="mt-3 text-sm text-primary font-semibold">
           🎉 Net-Zero achieved!
         </div>

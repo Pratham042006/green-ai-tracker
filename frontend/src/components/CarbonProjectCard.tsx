@@ -28,7 +28,7 @@ const CarbonProjectCard = ({
     onBuy(qty, project);
     toast.success(
       `${qty} credit${qty !== 1 ? "s" : ""} purchased from ${project.name} 🌱`,
-      { description: `Offset: ${qty} × ${project.co2PerCredit} CO₂ · Verified on-chain` }
+      { description: `Offset: ${qty} g CO₂ tracked as credits · Verified on-chain` }
     );
   };
 

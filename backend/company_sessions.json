@@ -19,5 +19,488 @@
         "region": "IN"
       }
     ]
+  },
+  "open ai::GPT-4": {
+    "user_emissions": {
+      "Eshanaa": 1.4903491888822172e-05
+    },
+    "total_emissions": 1.4903491888822172e-05,
+    "runs": [
+      {
+        "user_id": "Eshanaa",
+        "emissions_kg": 1.4903491888822172e-05,
+        "total_emissions": 1.4903491888822172e-05,
+        "users": {
+          "Eshanaa": 1.4903491888822172e-05
+        },
+        "timestamp": "2026-04-12T06:22:18Z",
+        "tx_hash": "d0f05e691c0f07ab342e390af2e7587546ba6aefa4d81ab8c1bbc076af5696b4",
+        "block_number": 1,
+        "model_id": "GPT-4",
+        "region": "IN"
+      }
+    ]
+  },
+  "Google::Gemini 3.0": {
+    "user_emissions": {
+      "Parnika": 0.0027472713701353385,
+      "ameesha": 0.0027064473647189437,
+      "eshanaa": 2.7327012391436785e-05,
+      "pratham": 1.3850875116447072e-05,
+      "suhaas": 0.0028948391428353123,
+      "rahul": 0.00800814839998348,
+      "Pratham": 0.0026089449641772964,
+      "Neel": 0.00789459547945677,
+      "ram": 0.005424884546440717
+    },
+    "total_emissions": 0.032326309155255736,
+    "runs": [
+      {
+        "user_id": "Parnika",
+        "emissions_kg": 1.4766207535979783e-05,
+        "total_emissions": 1.4766207535979783e-05,
+        "users": {
+          "Parnika": 1.4766207535979783e-05
+        },
+        "timestamp": "2026-04-12T06:30:34Z",
+        "tx_hash": "4beb589ec806ca332f8510c853022cdf1e16273f24c88ec469d673dfb0fede58",
+        "block_number": 2,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Parnika",
+        "emissions_kg": 1.443264480801866e-05,
+        "total_emissions": 2.919885234399844e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05
+        },
+        "timestamp": "2026-04-12T06:31:22Z",
+        "tx_hash": "824492b587dec23442a5af38672340fffce0312673b542b0ff07a836a749af8f",
+        "block_number": 3,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ameesha",
+        "emissions_kg": 1.4328392122555416e-05,
+        "total_emissions": 4.352724446655386e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05,
+          "ameesha": 1.4328392122555416e-05
+        },
+        "timestamp": "2026-04-12T06:32:13Z",
+        "tx_hash": "e3b74928949d7485b05b9b755a6e4c96e7036d92251312a54646dd302c35584f",
+        "block_number": 4,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ameesha",
+        "emissions_kg": 1.4362778572218905e-05,
+        "total_emissions": 5.789002303877276e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05,
+          "ameesha": 2.869117069477432e-05
+        },
+        "timestamp": "2026-04-12T06:33:50Z",
+        "tx_hash": "ff873a14220dac3ef5cf57c15f8ec7e2b5b136ef1efeb869143830192dee05ab",
+        "block_number": 5,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ameesha",
+        "emissions_kg": 1.402185267353432e-05,
+        "total_emissions": 7.191187571230708e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05,
+          "ameesha": 4.271302336830864e-05
+        },
+        "timestamp": "2026-04-12T06:34:22Z",
+        "tx_hash": "11352d5509ac50abd5209e60f5202dde0903d4ef7e867dd896f65237c7a17035",
+        "block_number": 6,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "eshanaa",
+        "emissions_kg": 1.3472198355473628e-05,
+        "total_emissions": 8.538407406778071e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 1.3472198355473628e-05
+        },
+        "timestamp": "2026-04-12T06:34:57Z",
+        "tx_hash": "d6d92e7d527c37e8f90ca800847cd30af8ada73cf28aac45032e12b8a783d21f",
+        "block_number": 7,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "eshanaa",
+        "emissions_kg": 1.3854814035963159e-05,
+        "total_emissions": 9.923888810374387e-05,
+        "users": {
+          "Parnika": 2.919885234399844e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05
+        },
+        "timestamp": "2026-04-12T06:35:34Z",
+        "tx_hash": "252b1563691e6bd2923a95e0b96ea7718f878e7568be24f49d7453847bcf698d",
+        "block_number": 8,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Parnika",
+        "emissions_kg": 1.397603271474405e-05,
+        "total_emissions": 0.00011321492081848791,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05
+        },
+        "timestamp": "2026-04-12T06:36:12Z",
+        "tx_hash": "68fb316eb5a458c72daf1c106dc10138dad0aa1c2d1b4d80479078eabb9e76bc",
+        "block_number": 9,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "pratham",
+        "emissions_kg": 1.3850875116447072e-05,
+        "total_emissions": 0.00012706579593493498,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05
+        },
+        "timestamp": "2026-04-12T06:37:03Z",
+        "tx_hash": "9253d1fc8883d20540ba60d6cb58e9189c405bda73d987a063cd8ef3c241c805",
+        "block_number": 10,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "suhaas",
+        "emissions_kg": 1.3891542718578292e-05,
+        "total_emissions": 0.00014095733865351326,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 1.3891542718578292e-05
+        },
+        "timestamp": "2026-04-12T06:37:46Z",
+        "tx_hash": "2f8f62579671833b71e004110cfa73e158f4b8b49cfc165e59f774ede17dbe26",
+        "block_number": 11,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "suhaas",
+        "emissions_kg": 1.3458392422998895e-05,
+        "total_emissions": 0.00015441573107651216,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 2.734993514157719e-05
+        },
+        "timestamp": "2026-04-12T06:38:13Z",
+        "tx_hash": "a996aeec5bc1431f46ab07e99d267698f960bd212d7961ee8ac121b3dbdad80e",
+        "block_number": 12,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "rahul",
+        "emissions_kg": 1.389654897760392e-05,
+        "total_emissions": 0.00016831228005411607,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 4.271302336830864e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 2.734993514157719e-05,
+          "rahul": 1.389654897760392e-05
+        },
+        "timestamp": "2026-04-12T06:39:21Z",
+        "tx_hash": "f3a68372ab916642d737150398bd51b5af9fcd0323e23e729254e6e48b090b22",
+        "block_number": 13,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ameesha",
+        "emissions_kg": 1.3975551844863448e-05,
+        "total_emissions": 0.00018228783189897952,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 2.734993514157719e-05,
+          "rahul": 1.389654897760392e-05
+        },
+        "timestamp": "2026-04-12T06:40:41Z",
+        "tx_hash": "1e76c8516e899f7d2af513a1c4bd4a4d203401879ed86b7e28d58a36b553c604",
+        "block_number": 14,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "suhaas",
+        "emissions_kg": 1.377854511014326e-05,
+        "total_emissions": 0.0001960663770091228,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 4.112848025172045e-05,
+          "rahul": 1.389654897760392e-05
+        },
+        "timestamp": "2026-04-12T06:42:35Z",
+        "tx_hash": "c8c508acd47c4cd6b30c44446655fd2aef921c89bfb0391af150c6e43335e702",
+        "block_number": 15,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "rahul",
+        "emissions_kg": 0.0027387272237678817,
+        "total_emissions": 0.0029347936007770043,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 4.112848025172045e-05,
+          "rahul": 0.0027526237727454857
+        },
+        "timestamp": "2026-04-12T07:08:17Z",
+        "tx_hash": "6db9f788831b37e5df19e817693aae34ef6f660fdb1c14b4b5b92400200a8575",
+        "block_number": 1,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "rahul",
+        "emissions_kg": 0.0026400310365086704,
+        "total_emissions": 0.005574824637285675,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 4.112848025172045e-05,
+          "rahul": 0.005392654809254156
+        },
+        "timestamp": "2026-04-12T07:09:01Z",
+        "tx_hash": "69e8e13de519500876f342642266a0cc7c96c1a1ef4a7087df58dfb4eaadd181",
+        "block_number": 2,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "rahul",
+        "emissions_kg": 0.002615493590729324,
+        "total_emissions": 0.008190318228014998,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 4.112848025172045e-05,
+          "rahul": 0.00800814839998348
+        },
+        "timestamp": "2026-04-12T07:09:38Z",
+        "tx_hash": "75801607e4e486fa3881037ddfdadeca9a230a399568a4ffad3602bdae682645",
+        "block_number": 3,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "suhaas",
+        "emissions_kg": 0.002853710662583592,
+        "total_emissions": 0.011044028890598589,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 5.668857521317209e-05,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348
+        },
+        "timestamp": "2026-04-12T07:11:37Z",
+        "tx_hash": "2677d4d78d44da5a27cf849d82037b76fd3ad3dc632882a524a6417a67f2e65e",
+        "block_number": 4,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ameesha",
+        "emissions_kg": 0.0026497587895057714,
+        "total_emissions": 0.01369378768010436,
+        "users": {
+          "Parnika": 4.317488505874249e-05,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348
+        },
+        "timestamp": "2026-04-12T07:12:24Z",
+        "tx_hash": "f265c853180f33c9bd42756515df4bbad2c264646d7562904d9962e356bcbd9b",
+        "block_number": 5,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Parnika",
+        "emissions_kg": 0.002704096485076596,
+        "total_emissions": 0.016397884165180957,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348
+        },
+        "timestamp": "2026-04-12T07:14:17Z",
+        "tx_hash": "2fe255b505ee1bbd6f8175a939e6344e1e95338bd7756491492a717294be24ab",
+        "block_number": 6,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Pratham",
+        "emissions_kg": 0.0026089449641772964,
+        "total_emissions": 0.019006829129358253,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964
+        },
+        "timestamp": "2026-04-12T07:15:01Z",
+        "tx_hash": "b84e9c9bcf3af9eff3ad6230e2d3e087a1e3b9dba3fec80b869ed2f19b92e4db",
+        "block_number": 7,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Neel",
+        "emissions_kg": 0.0025581265001958127,
+        "total_emissions": 0.021564955629554065,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964,
+          "Neel": 0.0025581265001958127
+        },
+        "timestamp": "2026-04-12T07:15:35Z",
+        "tx_hash": "841a16a6d33ce3b8046f391c9bbce08a6c8fe1e1f5d9231af6e16a7aef14975c",
+        "block_number": 8,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Neel",
+        "emissions_kg": 0.002495252357230202,
+        "total_emissions": 0.024060207986784266,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964,
+          "Neel": 0.005053378857426015
+        },
+        "timestamp": "2026-04-12T07:16:53Z",
+        "tx_hash": "d2853b9af83747ae9244a519137f64b8165f49976937084247021c0fcde086f8",
+        "block_number": 9,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "Neel",
+        "emissions_kg": 0.0028412166220307547,
+        "total_emissions": 0.02690142460881502,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964,
+          "Neel": 0.00789459547945677
+        },
+        "timestamp": "2026-04-12T07:19:42Z",
+        "tx_hash": "804e48de7cbe4c55f943f62071ec8f1a24443be5999f711d2fe2cd47d22e0896",
+        "block_number": 10,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ram",
+        "emissions_kg": 0.0027733237806978066,
+        "total_emissions": 0.029674748389512826,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964,
+          "Neel": 0.00789459547945677,
+          "ram": 0.0027733237806978066
+        },
+        "timestamp": "2026-04-12T07:35:28Z",
+        "tx_hash": "08e346ca5976b2559f4d315ab6735d489976cc09b5c0e73ac9aeeb20cc1073aa",
+        "block_number": 11,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      },
+      {
+        "user_id": "ram",
+        "emissions_kg": 0.0026515607657429108,
+        "total_emissions": 0.032326309155255736,
+        "users": {
+          "Parnika": 0.0027472713701353385,
+          "ameesha": 0.0027064473647189437,
+          "eshanaa": 2.7327012391436785e-05,
+          "pratham": 1.3850875116447072e-05,
+          "suhaas": 0.0028948391428353123,
+          "rahul": 0.00800814839998348,
+          "Pratham": 0.0026089449641772964,
+          "Neel": 0.00789459547945677,
+          "ram": 0.005424884546440717
+        },
+        "timestamp": "2026-04-12T07:36:01Z",
+        "tx_hash": "b97aece30e9deb7879a9415a118895cbe8308e42b6ca3707032b4190ef960984",
+        "block_number": 12,
+        "model_id": "Gemini 3.0",
+        "region": "IN"
+      }
+    ]
   }
 }
