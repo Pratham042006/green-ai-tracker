@@ -3,6 +3,7 @@ import { Leaf, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { clearActiveCompanySession, getActiveCompanySession } from "@/lib/companySession";
+import { ModeToggle } from "@/components/ModeToggle";
 
 const DashboardHeader = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const DashboardHeader = () => {
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="flex items-center justify-between py-8"
+      className="flex items-center justify-between py-8 text-foreground"
     >
       <div>
         <div className="flex items-center gap-3 mb-1">
@@ -36,6 +37,7 @@ const DashboardHeader = () => {
         </p>
       </div>
       <div className="flex items-center gap-4">
+        <ModeToggle />
         <Button
           onClick={() => navigate("/carbon-credits")}
           variant="outline"

@@ -4,6 +4,7 @@ import { Building2, Cpu, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
+import { ModeToggle } from "@/components/ModeToggle";
 
 const CompanyLogin = () => {
   const navigate = useNavigate();
@@ -28,7 +29,10 @@ const CompanyLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative">
+      <div className="absolute top-4 right-4">
+        <ModeToggle />
+      </div>
       <div className="w-full max-w-lg px-6">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -52,7 +56,7 @@ const CompanyLogin = () => {
           onSubmit={handleSubmit}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="card p-6 space-y-5"
+          className="glass-panel rounded-2xl p-8 space-y-6 w-full max-w-sm mx-auto"
         >
           <div className="space-y-2">
             <label className="text-sm font-medium flex items-center gap-2">
