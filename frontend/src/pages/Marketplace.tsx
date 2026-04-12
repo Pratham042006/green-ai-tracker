@@ -118,7 +118,12 @@ const Index = () => {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <PDFReportButton creditsBought={creditsBought} transactions={transactions} />
+            <PDFReportButton 
+              creditsBought={creditsBought} 
+              transactions={transactions} 
+              totalEmissions={marketplaceData?.total_emissions_kg ?? 0}
+              totalCreditsNeeded={marketplaceData?.total_credits ?? 0}
+            />
             <button
               onClick={() => setShowHistory(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-border bg-secondary/50 text-muted-foreground hover:text-card-foreground hover:border-primary/30 transition-all"
