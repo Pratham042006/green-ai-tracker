@@ -38,6 +38,13 @@ export interface MarketplaceData {
   user_emissions: Record<string, number>;
 }
 
+export interface RunAIResponse {
+  user: string;
+  task: string;
+  message: string;
+  tracking: TrackResult;
+}
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 const getSessionQuery = () => {
@@ -75,6 +82,33 @@ export const runTracking = async (userId?: string): Promise<TrackResult> => {
 
   if (!response.ok) {
     throw new Error("Failed to run model tracking");
+  }
+
+  return response.json();
+};
+
+export const runAIChat = async (user: string, task: string): Promise<RunAIResponse> => {
+  const session = getActiveCompanySession();
+
+  if (!session) {
+    throw new Error("Missing active company session");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/run-ai`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      company_name: session.companyName,
+      llm_name: session.llmName,
+      user,
+      task,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to run AI simulation");
   }
 
   return response.json();

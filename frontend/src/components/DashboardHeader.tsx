@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Leaf, LogOut } from "lucide-react";
+import { Bot, Leaf, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { clearActiveCompanySession, getActiveCompanySession } from "@/lib/companySession";
@@ -36,6 +36,14 @@ const DashboardHeader = () => {
         </p>
       </div>
       <div className="flex items-center gap-4">
+        <Button
+          onClick={() => navigate("/ai-simulator")}
+          variant="outline"
+          className="border-primary/20 hover:bg-primary/10"
+        >
+          <Bot className="w-4 h-4 mr-2" />
+          AI Simulator
+        </Button>
         <Button
           onClick={() => navigate("/carbon-credits")}
           variant="outline"

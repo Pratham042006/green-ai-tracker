@@ -7,7 +7,7 @@ import CreditsRequiredCard from "@/components/CreditsRequiredCard";
 import GreenScoreCard from "@/components/GreenScoreCard";
 import CarbonProjectCard from "@/components/CarbonProjectCard";
 import type { CarbonProject } from "@/components/CarbonProjectCard";
-import EmissionsChart, { CategoryPieChart } from "@/components/EmissionsChart";
+import EmissionsChart from "@/components/EmissionsChart";
 import TransactionHistory from "@/components/TransactionHistory";
 import type { Transaction } from "@/components/TransactionHistory";
 import PDFReportButton from "@/components/PDFReportButton";
@@ -89,11 +89,6 @@ const Index = () => {
     emissions: log.emissions_kg * 1000,
     offset: 0,
   })) || [];
-
-  const categoryData = filtered.map((project) => ({
-    name: project.category[0].toUpperCase() + project.category.slice(1),
-    value: project.availableCredits,
-  }));
 
   return (
     <div className="min-h-screen bg-background">
@@ -189,12 +184,7 @@ const Index = () => {
               <h2 className="font-display text-2xl font-bold text-foreground mb-5">
                 Analytics
               </h2>
-              <div className="grid lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2">
-                  <EmissionsChart data={analyticsData} />
-                </div>
-                <CategoryPieChart data={categoryData} />
-              </div>
+              <EmissionsChart data={analyticsData} />
             </div>
 
             {/* Marketplace */}

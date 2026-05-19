@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import CompanyLogin from "./pages/CompanyLogin.tsx";
 import CarbonCredits from "./pages/CarbonCredits.tsx";
 import Marketplace from "./pages/Marketplace.tsx";
+import AISimulator from "./pages/AISimulator.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<CompanyLogin />} />
           <Route path="/dashboard" element={<Index />} />
+          <Route path="/ai-simulator" element={<AISimulator />} />
           <Route path="/carbon-credits" element={<CarbonCredits />} />
           <Route path="/marketplace" element={<Marketplace />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

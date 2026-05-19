@@ -1,8 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Cpu, MapPin, Clock, CloudRain, Loader2, Users } from "lucide-react";
+import { Bot, Cpu, MapPin, Clock, CloudRain, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import DashboardHeader from "@/components/DashboardHeader";
 import MetricCard from "@/components/MetricCard";
 import GreenScore from "@/components/GreenScore";
@@ -11,15 +10,13 @@ import BlockchainStatus from "@/components/BlockchainStatus";
 import Leaderboard from "@/components/Leaderboard";
 import { useNavigate } from "react-router-dom";
 import { getActiveCompanySession } from "@/lib/companySession";
-import { fetchSessionData, runTracking, type TrackResult } from "@/lib/api";
+import { fetchSessionData, type TrackResult } from "@/lib/api";
 
 const Index = () => {
   const navigate = useNavigate();
   const [results, setResults] = useState<TrackResult[]>([]);
-  const [loading, setLoading] = useState(false);
   const [loadingSession, setLoadingSession] = useState(true);
   const [error, setError] = useState("");
-  const [userId, setUserId] = useState("");
 
   useEffect(() => {
     const session = getActiveCompanySession();
@@ -46,19 +43,6 @@ const Index = () => {
 
   const latestResult = results[results.length - 1] ?? null;
 
-  const handleRunModel = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await runTracking(userId.trim() || undefined);
-      setResults((prev) => [...prev, data]);
-      setError("");
-    } catch {
-      setError("Model run failed. Please make sure the backend is running.");
-    } finally {
-      setLoading(false);
-    }
-  }, [userId]);
-
   const chartData = results.map((r, i) => ({
     name: `Run ${i + 1}`,
     emissions: r.emissions_kg,
@@ -82,43 +66,31 @@ const Index = () => {
       <div className="max-w-6xl mx-auto px-6">
         <DashboardHeader />
 
-        {/* User Input + Run Button */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-8 space-y-4"
+          className="mb-8 rounded-2xl border border-primary/10 bg-card/70 p-6"
         >
-          <div className="flex gap-3 max-w-md">
-            <Input
-              type="text"
-              placeholder="Enter User ID (optional)"
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
-              className="h-12"
-            />
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold">Run New AI Simulation</h2>
+              <p className="text-sm text-muted-foreground">
+                Open the simulator chat to send prompts, track a username, and log emissions professionally.
+              </p>
+            </div>
+            <Button
+              onClick={() => navigate("/ai-simulator")}
+              className="h-12 px-8 text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 glow-green transition-all"
+              size="lg"
+            >
+              <Bot className="w-4 h-4 mr-2" />
+              Open AI Simulator
+            </Button>
           </div>
           {error && (
-            <p className="text-sm text-destructive">{error}</p>
+            <p className="mt-4 text-sm text-destructive">{error}</p>
           )}
-          <Button
-            onClick={handleRunModel}
-            disabled={loading || loadingSession}
-            className="h-12 px-8 text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 glow-green transition-all"
-            size="lg"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Running Model…
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 mr-2" />
-                Run AI Model
-              </>
-            )}
-          </Button>
         </motion.div>
 
         <AnimatePresence mode="wait">

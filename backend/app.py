@@ -2,8 +2,16 @@ from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 from tracker import run_ai_task, get_or_create_session
 from typing import Optional
+from pydantic import BaseModel
 
 app = FastAPI()
+
+
+class RunAIRequest(BaseModel):
+    company_name: str
+    llm_name: str
+    user: str
+    task: str
 
 # ✅ CORS (VERY IMPORTANT)
 app.add_middleware(
@@ -28,6 +36,22 @@ def track(
 ):
     result = run_ai_task(company_name=company_name, llm_name=llm_name, user_id=user_id)
     return result
+
+
+@app.post("/run-ai")
+def run_ai(request: RunAIRequest):
+    tracking_result = run_ai_task(
+        company_name=request.company_name,
+        llm_name=request.llm_name,
+        user_id=request.user,
+    )
+
+    return {
+        "user": request.user,
+        "task": request.task,
+        "message": "AI response generated successfully",
+        "tracking": tracking_result,
+    }
 
 
 @app.get("/session")
